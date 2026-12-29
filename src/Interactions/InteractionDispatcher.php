@@ -55,6 +55,16 @@ final readonly class InteractionDispatcher
         }
     }
 
+    /**
+     * Tells the user that no answer will come, for jobs that were aborted.
+     */
+    public function fail(Event $event): void
+    {
+        if ($event->isInteraction() && $event->acknowledged) {
+            $this->sendError(Interaction::fromEvent($event));
+        }
+    }
+
     private function handle(Interaction $interaction, HandlerType $type): Reply
     {
         [$registration, $wildcards] = $this->registry->find($interaction->bot, $type, $interaction->name())

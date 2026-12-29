@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use TobyMaxham\Discord\Event;
+use TobyMaxham\Discord\Interactions\InteractionDispatcher;
 use TobyMaxham\Discord\Webhook\EventProcessor;
 
 /**
@@ -19,8 +20,6 @@ final class ProcessDiscordEvent implements ShouldBeEncrypted, ShouldQueue
 
     public int $tries = 1;
 
-    public bool $failOnTimeout = true;
-
     public function __construct(
         public readonly Event $event,
         public int $timeout = 60,
@@ -30,5 +29,13 @@ final class ProcessDiscordEvent implements ShouldBeEncrypted, ShouldQueue
     public function handle(EventProcessor $processor): void
     {
         $processor->process($this->event);
+    }
+
+    /**
+     * Called by the worker, usually because of a timeout.
+     */
+    public function failed(): void
+    {
+        app(InteractionDispatcher::class)->fail($this->event);
     }
 }

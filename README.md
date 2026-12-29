@@ -179,7 +179,8 @@ Discord::button('schnell:*', FastButton::class, AckMode::None);          // Antw
 - `*` passt überall in der `custom_id`. Mit einem anderen Modus als dem Standard darf es aber nur am Ende stehen, mehr kann
   das Gateway nicht. `discord:connect` meldet das.
 
-Wirft ein Handler eine Exception, wird sie gemeldet und der Nutzer sieht `DISCORD_ERROR_MESSAGE`.
+Wirft ein Handler eine Exception, wird sie gemeldet und der Nutzer sieht `DISCORD_ERROR_MESSAGE`. Dieselbe Meldung kommt,
+wenn der Worker einen Job wegen Timeout abbricht.
 
 ## Selbst etwas senden
 

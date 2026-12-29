@@ -6,9 +6,11 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use TobyMaxham\Discord\Enums\AckMode;
+use TobyMaxham\Discord\Event;
 use TobyMaxham\Discord\Exceptions\HandlerNotFoundException;
 use TobyMaxham\Discord\Exceptions\RequestException;
 use TobyMaxham\Discord\Facades\Discord;
+use TobyMaxham\Discord\Jobs\ProcessDiscordEvent;
 use TobyMaxham\Discord\Replies\Reply;
 use TobyMaxham\Discord\Tests\Fixtures\BrokenListener;
 use TobyMaxham\Discord\Tests\Fixtures\Listener;
@@ -192,4 +194,15 @@ it('does not allow pings unless asked to', function () {
     expect(Reply::text('@everyone')->toArray()['allowed_mentions'])->toBe(['parse' => []])
         ->and(Reply::raw(['content' => '@everyone'])->toArray()['allowed_mentions'])->toBe(['parse' => []])
         ->and(Reply::text('hi')->allowMentions(['users' => ['1']])->toArray()['allowed_mentions'])->toBe(['users' => ['1']]);
+});
+
+it('tells the user if the job was aborted', function () {
+    Http::fake(['discord.com/*' => Http::response(['id' => '1'])]);
+
+    (new ProcessDiscordEvent(Event::fromArray(commandPayload())))->failed();
+    (new ProcessDiscordEvent(Event::fromArray(commandPayload(ok: false))))->failed();
+    (new ProcessDiscordEvent(Event::fromArray(eventPayload('GUILD_MEMBER_ADD'))))->failed();
+
+    Http::assertSentCount(1);
+    Http::assertSent(fn ($request) => $request->method() === 'PATCH' && $request['content'] === 'Oops.');
 });
