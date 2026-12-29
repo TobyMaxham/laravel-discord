@@ -40,6 +40,32 @@ Jede App hat einen eigenen API-Key und sieht nur ihre eigenen Bots. Der Key steh
 - `activity.type`: `playing`, `streaming` (mit `url`), `listening`, `watching`, `custom`, `competing`.
 - Neu verbunden wird nur bei geändertem Token oder geänderten Intents.
 
+Erfolgreiche Antworten von `/v1/bots` stehen immer in `data`: ein Bot bei `GET /v1/bots/{key}` und `PUT` (`201` beim
+Anlegen, sonst `200`), eine Liste bei `GET /v1/bots`. `DELETE` antwortet mit `204` ohne Inhalt.
+
+```json
+{
+  "data": {
+    "key": "main",
+    "discord_id": "100000000000000001",
+    "state": "failed",
+    "state_reason": "invalid_token",
+    "state_since": "2026-12-29T17:53:52.74Z",
+    "pending_events": 0,
+    "enabled": true,
+    "webhook_url": "https://app.example.com/discord/webhook",
+    "intents": ["GUILDS"],
+    "events": ["INTERACTION_CREATE"],
+    "presence": { "status": "online" },
+    "ack": []
+  }
+}
+```
+
+- `state_reason` fehlt, wenn es keinen Grund gibt.
+- `state_since` ist der Zeitpunkt der letzten Statusänderung in UTC.
+- `pending_events` ist die Zahl der Events, die noch nicht an die App zugestellt sind.
+
 Fehler kommen als `{"message": "…"}`: `400` ungültiges JSON, `401` falscher Key, `404` unbekannter Bot,
 `409` der Discord-Bot ist schon registriert, `422` ungültiger Wert.
 
