@@ -6,6 +6,10 @@ namespace TobyMaxham\Discord;
 
 use Illuminate\Support\ServiceProvider;
 use TobyMaxham\Discord\Bots\HandlerRegistry;
+use TobyMaxham\Discord\Console\ConnectCommand;
+use TobyMaxham\Discord\Console\MakeCommandCommand;
+use TobyMaxham\Discord\Console\RegisterCommand;
+use TobyMaxham\Discord\Console\StatusCommand;
 use TobyMaxham\Discord\Http\DiscordClient;
 
 class DiscordServiceProvider extends ServiceProvider
@@ -26,5 +30,12 @@ class DiscordServiceProvider extends ServiceProvider
         }
 
         $this->publishes([__DIR__.'/../config/discord.php' => $this->app->configPath('discord.php')], 'discord-config');
+
+        $this->commands([
+            ConnectCommand::class,
+            RegisterCommand::class,
+            StatusCommand::class,
+            MakeCommandCommand::class,
+        ]);
     }
 }

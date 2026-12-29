@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use TobyMaxham\Discord\Command;
+use TobyMaxham\Discord\Interactions\Interaction;
+use TobyMaxham\Discord\Replies\Reply;
+
+class {{ class }} extends Command
+{
+    protected string $description = 'Describe the command';
+
+    protected bool $ephemeral = false;
+
+    public function options(): array
+    {
+        return [];
+    }
+
+    public function handle(Interaction $interaction): Reply
+    {
+        return Reply::text('Hello '.$interaction->user->displayName().'!');
+    }
+}
